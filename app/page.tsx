@@ -584,6 +584,7 @@ export default function TodayPage() {
           projects={projects}
           onSubmit={handleTaskSubmit}
           onCancel={() => { setIsTaskModalOpen(false); setEditingTask(null); }}
+          onDelete={async () => { if (editingTask) { await deleteTask(editingTask.id); setIsTaskModalOpen(false); setEditingTask(null); } }}
         />
       </Modal>
 

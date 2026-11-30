@@ -16,6 +16,8 @@ interface TaskFormProps {
   projects?: Project[];
   onSubmit: (data: TaskFormData) => void | Promise<void>;
   onCancel: () => void;
+  /** Shown only when editing. Soft-deletes the task; the caller closes the form. */
+  onDelete?: () => void | Promise<void>;
 }
 
 export interface TaskFormData {
@@ -50,7 +52,7 @@ const RECURRENCE_OPTIONS: Task['recurrence'][] = ['None', 'Daily', 'Weekly', 'Bi
 const inputClass = "w-full px-3 py-2 bg-[var(--background)] border border-[var(--border-color)] rounded-lg text-[var(--foreground)] focus:ring-2 focus:ring-blue-500 focus:border-blue-500";
 const labelClass = "block text-sm font-medium text-[var(--muted)] mb-1";
 
-export default function TaskForm({ task, domains, allTasks = [], projects = [], onSubmit, onCancel }: TaskFormProps) {
+export default function TaskForm({ task, domains, allTasks = [], projects = [], onSubmit, onCancel, onDelete }: TaskFormProps) {
   const [formData, setFormData] = useState<TaskFormData>({
     taskName: '',
     status: 'Needs Details',
@@ -75,6 +77,7 @@ export default function TaskForm({ task, domains, allTasks = [], projects = [], 
   const todayISO = getTodayString();
   const tomorrowISO = toDateString(addDays(parseLocalDate(todayISO), 1));
   const [submitting, setSubmitting] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [showMore, setShowMore] = useState(false);
 
   // How many of the optional fields this task actually uses. Shown on the
@@ -684,6 +687,22 @@ export default function TaskForm({ task, domains, allTasks = [], projects = [], 
 
       {/* Actions */}
       <div className="flex gap-3 justify-end pt-4 border-t border-[var(--border-color)] sticky bottom-0 -mx-4 px-4 pb-4 sm:pb-0 bg-[var(--card-bg)] z-10">
+        {task && onDelete && (
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={async () => {
+              if (!confirmingDelete) { setConfirmingDelete(true); return; }
+              await onDelete();
+            }}
+            onBlur={() => setConfirmingDelete(false)}
+            className={`mr-auto px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-50 ${
+              confirmingDelete ? 'text-white bg-red-600 hover:bg-red-700' : 'text-red-400 hover:bg-red-500/10'
+            }`}
+          >
+            {confirmingDelete ? 'Confirm delete' : 'Delete'}
+          </button>
+        )}
         <button
           type="button"
           onClick={onCancel}

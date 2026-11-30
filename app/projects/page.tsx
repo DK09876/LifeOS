@@ -6,7 +6,7 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 import ProjectForm, { ProjectFormData } from '@/components/ProjectForm';
 import TaskForm, { TaskFormData } from '@/components/TaskForm';
 import { useToast } from '@/components/Toast';
-import { createProject, createTask, deleteProject, logProjectProgress, updateProjectData, updateTaskData, useDomains, useProjects, useTasks } from '@/lib/hooks';
+import { createProject, createTask, deleteProject, deleteTask, logProjectProgress, updateProjectData, updateTaskData, useDomains, useProjects, useTasks } from '@/lib/hooks';
 import { Project, Task } from '@/types';
 import { getStatusColor, getTaskPriorityColor, levelLabel } from '@/lib/colors';
 import LogProgress from '@/components/LogProgress';
@@ -342,6 +342,7 @@ export default function ProjectsPage() {
           projects={projects}
           onSubmit={handleTaskSubmit}
           onCancel={() => { setIsTaskModalOpen(false); setEditingTask(null); }}
+          onDelete={async () => { if (editingTask) { await deleteTask(editingTask.id); setIsTaskModalOpen(false); setEditingTask(null); } }}
         />
       </Modal>
 

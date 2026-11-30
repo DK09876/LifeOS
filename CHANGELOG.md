@@ -2,6 +2,14 @@
 
 All notable changes to LifeOS will be documented in this file.
 
+## [0.13.3] - 2026-11-30
+
+### Planning
+- **Missed plans** now appear pinned in orange at the top of Plan's Unscheduled list, showing the day they were planned for, so you can drag them onto a new day. Before, they only showed on their old day in the calendar, usually in a week you had already moved past
+
+### Tasks
+- **Delete** button in the task editor (Plan, Week, Today, Tasks, Projects). Click it twice to confirm. The task is soft-deleted, the same as deleting it from a list
+
 ## [0.13.2] - 2026-11-06
 
 ### Fixes
