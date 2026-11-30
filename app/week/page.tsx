@@ -316,6 +316,7 @@ export default function WeekPage() {
           projects={projects}
           onSubmit={handleTaskSubmit}
           onCancel={() => { setIsTaskModalOpen(false); setEditingTask(null); setSelectedDate(null); }}
+          onDelete={async () => { if (editingTask) { await deleteTask(editingTask.id); setIsTaskModalOpen(false); setEditingTask(null); setSelectedDate(null); } }}
         />
       </Modal>
 

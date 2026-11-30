@@ -180,7 +180,7 @@ export default function HelpPage() {
               ['2 weeks', <><S i={35} u={35} s={12} /> — starting to rot.</>],
               ['A month', <><S i={35} u={40} s={14} /></>],
               ['3 months', <><S i={35} u={50} s={18} /> — as loud as rot gets. Renaming it or changing its notes does not reset this.</>],
-              ['Planned', <>Put it on next Saturday and it drops back to <S i={35} u={30} s={11} /> until Saturday — a plan answers &ldquo;when&rdquo;. Miss Saturday and it becomes a missed plan.</>],
+              ['Planned', <>Put it on next Saturday and it drops back to <S i={35} u={30} s={11} /> until Saturday — a plan answers &ldquo;when&rdquo;. Miss Saturday and it becomes a missed plan, pinned in orange at the top of Plan&rsquo;s Unscheduled list until you move it.</>],
             ]}
           />
           <Example

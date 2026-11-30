@@ -10,7 +10,7 @@ import PlanSheet, { PlanTarget } from '@/components/PlanSheet';
 import { useToast } from '@/components/Toast';
 import SuggestControlsComponent from '@/components/SuggestControls';
 import { FilterButton, SortButton, FilterDef, multiLevelSort, usePersistedSortLevels, usePersistedFilters, matchesFilter, isFilterActive } from '@/components/ViewControls';
-import { createEvent, createTask, deleteEvent, markTaskDone, planOccurrence, updateEventData, updateTaskData, useDomains, useEnergySettings, useEvents, useHabits, useProjects, useTasks, useVisibleFilterPresets } from '@/lib/hooks';
+import { createEvent, createTask, deleteEvent, deleteTask, markTaskDone, planOccurrence, updateEventData, updateTaskData, useDomains, useEnergySettings, useEvents, useHabits, useProjects, useTasks, useVisibleFilterPresets } from '@/lib/hooks';
 import { isNamedDays, liveOccurrenceDue, occurrenceWindowStart, recurrenceKind, upcomingOccurrences, Occurrence } from '@/lib/recurrence';
 import { occurrenceKey } from '@/lib/suggest';
 import { cyclesMissed, isMissedPlan, isPressingBlocked, isStrandedBlocked } from '@/lib/scoring';
@@ -417,6 +417,16 @@ export default function PlanPage() {
     return { overdueUnscheduled: overdue, restUnscheduled: unscheduledTasks.filter(t => !overdue.includes(t)) };
   }, [unscheduledTasks, todayStr]);
 
+  // Missed plans: planned for a day that has passed. They keep their
+  // plannedDate, so they are not "unscheduled" - but the only place the
+  // calendar draws them is their old day, usually a week already scrolled
+  // past. Pin them here so they can be dragged onto a new day.
+  const missedPlans = useMemo(() => {
+    const missed = applyFilters(activeTasks.filter(t => isMissedPlan(t, todayStr)))
+      .sort((a, b) => a.plannedDate!.localeCompare(b.plannedDate!));
+    return missed;
+  }, [activeTasks, applyFilters, todayStr]);
+
   // Tasks by day for the calendar
   const tasksByDay = useMemo(() => {
     return calendarDays.map(day => {
@@ -591,6 +601,17 @@ export default function PlanPage() {
     setIsTaskModalOpen(false);
     setEditingTask(null);
     setSelectedDate(null);
+  }
+
+  async function handleDeleteTask() {
+    if (!editingTask) return;
+    try {
+      await deleteTask(editingTask.id);
+      setIsTaskModalOpen(false);
+      setEditingTask(null);
+      setSelectedDate(null);
+      showToast('Task deleted', 'success');
+    } catch { showToast('Failed to delete task', 'error'); }
   }
 
   async function handleMarkDone(taskId: string) {
@@ -851,6 +872,9 @@ export default function PlanPage() {
           <div className="flex items-center gap-2 mt-1">
             <span className={`w-2 h-2 rounded-full ${getPriorityDotColor(task.taskPriority)}`}></span>
             {task.domain?.icon && <span className="text-xs">{task.domain.icon}</span>}
+            {task.plannedDate && task.plannedDate < todayStr && (
+              <span className="text-xs text-orange-400">Was {format(parseLocalDate(task.plannedDate), 'MMM d')}</span>
+            )}
             {task.dueDate && (
               <span className={`text-xs ${getDueDateColor(task.dueDate)}`}>
                 Due {format(parseLocalDate(task.dueDate), 'MMM d')}
@@ -1336,12 +1360,18 @@ export default function PlanPage() {
                   draggedTaskId ? 'bg-gray-500/10' : ''
                 } ${unscheduledOpen ? '' : 'hidden lg:block'}`}
               >
-                {unscheduledTasks.length === 0 ? (
+                {unscheduledTasks.length === 0 && missedPlans.length === 0 ? (
                   <div className="p-4 text-center text-[var(--muted)] text-sm">
                     {draggedTaskId ? 'Drop here to unschedule' : 'All tasks scheduled!'}
                   </div>
                 ) : (
                   <>
+                    {missedPlans.length > 0 && (
+                      <div className="rounded border border-orange-500/40 bg-orange-500/5 p-1.5 space-y-1.5">
+                        <p className="text-[11px] font-medium text-orange-300 px-0.5">Missed plans — {missedPlans.length}</p>
+                        {missedPlans.map(task => renderUnscheduledTask(task))}
+                      </div>
+                    )}
                     {overdueUnscheduled.length > 0 && (
                       <div className="rounded border border-red-500/40 bg-red-500/5 p-1.5 space-y-1.5">
                         <p className="text-[11px] font-medium text-red-300 px-0.5">Overdue — {overdueUnscheduled.length}</p>
@@ -1931,6 +1961,7 @@ export default function PlanPage() {
           allTasks={tasks}
           projects={projects}
           onSubmit={handleTaskSubmit}
+          onDelete={handleDeleteTask}
           onCancel={() => { setIsTaskModalOpen(false); setEditingTask(null); setSelectedDate(null); }}
         />
       </Modal>
