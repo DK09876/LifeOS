@@ -2,6 +2,11 @@
 
 All notable changes to LifeOS will be documented in this file.
 
+## [0.13.4] - 2026-12-03
+
+### Planning
+- **Yesterday** has a **Do all today** button when more than one task planned for yesterday was missed: it re-plans them all for today in one tap (each still counts as a slip, the same as moving them one by one)
+
 ## [0.13.3] - 2026-11-30
 
 ### Planning
