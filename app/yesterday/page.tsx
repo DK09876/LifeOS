@@ -59,6 +59,9 @@ export default function YesterdayPage() {
     e.date === day || (e.recurrence !== 'None' && e.date >= today && previousEventDate(e) === day),
   ), [events, day, today]);
 
+  // Planned for yesterday and not done: the ones "Do them all today" moves.
+  const missed = dayTasks.filter(t => t.plannedDate === day && !doneOn(t) && t.status !== 'Done');
+
   const targets = projects.filter(p => p.kind === 'target' && p.status === 'Active');
 
   const spent = spentOn(day, tasks, events, habits, energy.controls.defaultAP);
@@ -68,6 +71,17 @@ export default function YesterdayPage() {
     setBusy(key);
     try { await action(); } catch { showToast('Could not save that', 'error'); } finally { setBusy(null); }
   }
+
+  // One at a time: each save is its own patch, and a failure should not
+  // leave the rest unattempted.
+  const moveAllToToday = () => run('all', async () => {
+    let failed = 0;
+    for (const t of missed) {
+      try { await updateTaskData(t.id, { plannedDate: today }); } catch { failed++; }
+    }
+    if (failed) throw new Error(`${failed} not moved`);
+    showToast(`Moved ${missed.length} to today`, 'success');
+  });
 
   const toggleTask = (task: Task) => run(task.id, () =>
     doneOn(task) ? undoTaskDone(task.id, day) : markTaskDone(task.id, day));
@@ -105,7 +119,15 @@ export default function YesterdayPage() {
       </div>
 
       <section className="mb-6">
-        <h2 className="text-lg font-medium text-white mb-3">Tasks</h2>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h2 className="text-lg font-medium text-white">Tasks</h2>
+          {missed.length > 1 && (
+            <button onClick={moveAllToToday} disabled={busy !== null}
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-medium">
+              Do all {missed.length} today
+            </button>
+          )}
+        </div>
         <div className="space-y-2">
           {dayTasks.length === 0 && (
             <p className="text-sm text-[var(--muted)] bg-[var(--card-bg)] rounded-lg p-4">Nothing was planned or due yesterday.</p>
@@ -124,7 +146,7 @@ export default function YesterdayPage() {
                   move - but one tap rather than a trip through Plan. */}
               {!doneOn(task) && task.status !== 'Done' && (
                 <button onClick={() => run(task.id, () => updateTaskData(task.id, { plannedDate: today }))}
-                        disabled={busy === task.id}
+                        disabled={busy === task.id || busy === 'all'}
                         className="flex-shrink-0 px-3 py-1.5 rounded-lg bg-blue-600/20 text-blue-300 hover:bg-blue-600/30 text-xs font-medium">
                   Do it today
                 </button>

@@ -365,7 +365,7 @@ export default function HelpPage() {
           <p>
             Anything ticked on <W>Yesterday</W> counts on yesterday — in the energy history, Review, streaks, and for a
             repeating task, the date its next one is counted from. &ldquo;Do it today&rdquo; moves a missed plan to today
-            (a slip, as the plan did move).
+            (a slip, as the plan did move); with several missed, &ldquo;Do all today&rdquo; moves them together.
           </p>
           <p>
             <W>Review</W> shows a week or month: finished and energy spent against the period before, whether the one-off
