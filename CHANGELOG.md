@@ -2,6 +2,11 @@
 
 All notable changes to LifeOS will be documented in this file.
 
+## [0.13.5] - 2026-12-17
+
+### Reminders
+- Notifications are now sent as **high urgency**, so iPhones show them on time instead of holding them and delivering several at once later
+
 ## [0.13.4] - 2026-12-03
 
 ### Planning

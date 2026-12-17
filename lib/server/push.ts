@@ -65,7 +65,11 @@ export async function pushToProfile(userId: string, message: PushMessage): Promi
   let reason: string | undefined;
   for (const row of listPushSubscriptions(userId)) {
     try {
-      await webpush.sendNotification(JSON.parse(row.data), JSON.stringify(message), { TTL: 60 * 60 * 6 });
+      await webpush.sendNotification(JSON.parse(row.data), JSON.stringify(message), {
+        TTL: 60 * 60 * 6,
+        // Reminders are timed: normal urgency lets Apple hold and batch them.
+        urgency: 'high',
+      });
       sent++;
     } catch (error) {
       failed++;
